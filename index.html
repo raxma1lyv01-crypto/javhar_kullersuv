@@ -1,164 +1,172 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Kuller Suv Boshqaruvi</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0284c7" />
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans min-h-screen pb-10">
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans select-none">
 
-  <!-- LOGIN EKRANI -->
+  <!-- 1. LOGIN OYNASI -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-xl p-8 text-center">
-      <div class="w-16 h-16 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">💧</div>
-      <h1 class="text-2xl font-bold text-slate-800">Kuller Suv</h1>
+      <div class="w-16 h-16 bg-sky-100 text-sky-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+        💧
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900">Kuller Suv</h1>
       <p class="text-sm text-slate-500 mt-1 mb-6">Kirish uchun 4 xonali PIN-kodni tering</p>
-      
+
       <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
-        class="w-full text-center text-3xl tracking-[1em] font-bold border-2 border-slate-200 rounded-2xl py-3 focus:border-sky-500 focus:outline-none mb-4" />
-      
-      <button onclick="login()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-3.5 rounded-2xl shadow-lg shadow-sky-200 transition">
+        class="w-full text-center text-3xl tracking-[0.6em] font-bold py-3.5 px-4 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none mb-4">
+
+      <button onclick="login()"
+        class="w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white font-semibold py-3.5 rounded-2xl shadow-lg shadow-sky-200 transition">
         Tizimga kirish
       </button>
-      <p id="login-error" class="text-red-500 text-sm mt-3 hidden">PIN-kod noto‘g‘ri!</p>
-      <p class="text-xs text-slate-400 mt-6">Test PIN: Admin (1111) | Ishchi (2222)</p>
+
+      <p id="login-error" class="text-red-500 text-sm font-medium mt-3 hidden"></p>
+      <p class="text-xs text-slate-400 mt-6">Admin: 1111 | Ishchi: 2222</p>
     </div>
   </div>
 
-  <!-- ISHCHI EKRANI -->
-  <div id="worker-screen" class="hidden max-w-md mx-auto p-4">
-    <div class="bg-sky-600 text-white rounded-3xl p-5 shadow-lg mb-5 flex justify-between items-center">
+  <!-- 2. ISHCHI OYNASI -->
+  <div id="worker-screen" class="hidden max-w-md mx-auto p-4 pb-20">
+    <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm mb-4">
       <div>
-        <p class="text-sky-100 text-xs">Xush kelibsiz,</p>
-        <h2 id="worker-name" class="text-xl font-bold">Ishchi</h2>
-        <p id="worker-date" class="text-xs text-sky-200 mt-0.5"></p>
+        <p class="text-xs text-slate-400">Xush kelibsiz,</p>
+        <h2 id="worker-name" class="text-lg font-bold text-slate-900">Ishchi</h2>
       </div>
-      <button onclick="logout()" class="bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-xl text-sm">Chiqish</button>
-    </div>
-
-    <!-- Kunlik karta -->
-    <div class="bg-white rounded-3xl p-5 shadow-sm space-y-4">
-      <div class="flex justify-between items-center border-b pb-3">
-        <span class="text-slate-500 text-sm">1 dona suv narxi:</span>
-        <span id="worker-price-display" class="font-bold text-sky-600 text-lg">0 so‘m</span>
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium text-slate-600 mb-1">1. Ertalab olib ketilgan suv (dona)</label>
-        <input id="w-taken" type="number" min="0" class="w-full border border-slate-300 rounded-xl p-3 text-lg font-semibold" placeholder="0" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-sm font-medium text-slate-600 mb-1">2. Tarqatildi (sotildi)</label>
-          <input id="w-sold" type="number" min="0" oninput="calcWorkerPreview()" class="w-full border border-emerald-300 bg-emerald-50/40 rounded-xl p-3 text-lg font-bold text-emerald-700" placeholder="0" />
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-600 mb-1">3. Ortib qolgan (to‘la)</label>
-          <input id="w-returned" type="number" min="0" oninput="calcWorkerPreview()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl p-3 text-lg font-bold text-amber-700" placeholder="0" />
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-sm font-medium text-slate-600 mb-1">4. Qaytgan bo‘sh idish (tara) soni</label>
-        <input id="w-empty" type="number" min="0" class="w-full border border-slate-300 rounded-xl p-3 text-lg font-semibold" placeholder="0" />
-      </div>
-
-      <!-- Avtomatik hisob -->
-      <div class="bg-slate-50 rounded-2xl p-4 space-y-2 border border-slate-200">
-        <div class="flex justify-between text-sm">
-          <span class="text-slate-500">Topshiriladigan summa:</span>
-          <span id="w-total-money" class="font-bold text-slate-800">0 so‘m</span>
-        </div>
-        <div class="flex justify-between text-sm">
-          <span class="text-slate-500">Farq / Kamomad:</span>
-          <span id="w-diff" class="font-bold text-emerald-600">0 dona</span>
-        </div>
-      </div>
-
-      <button onclick="saveWorkerLog()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3.5 rounded-2xl shadow-md transition">
-        Ma'lumotni saqlash va Adminga yuborish
+      <button onclick="logout()" class="text-sm text-red-500 font-semibold px-3 py-1.5 rounded-xl bg-red-50">
+        Chiqish
       </button>
     </div>
+
+    <div class="bg-white p-5 rounded-2xl shadow-sm space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <span class="text-sm font-semibold text-slate-600">Bugungi sana:</span>
+        <input id="log-date" type="date" onchange="loadWorkerLog()" class="text-sm font-bold text-sky-700 bg-sky-50 px-3 py-1.5 rounded-xl">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">1. Ombordan olib ketildi (dona)</label>
+        <input id="w-taken" type="number" min="0" value="0" oninput="calcWorker()"
+          class="w-full text-xl font-bold p-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">2. Mijozlarga tarqatildi (dona)</label>
+        <input id="w-delivered" type="number" min="0" value="0" oninput="calcWorker()"
+          class="w-full text-xl font-bold p-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">3. Ortib qoldi / Qaytdi (dona)</label>
+        <input id="w-returned" type="number" min="0" value="0" oninput="calcWorker()"
+          class="w-full text-xl font-bold p-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Izoh (ixtiyoriy)</label>
+        <input id="w-note" type="text" placeholder="Masalan: 2 ta idish yorilgan..."
+          class="w-full text-sm p-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:outline-none">
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-xl space-y-2 border border-slate-100">
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-500">Kamomad (farq):</span>
+          <span id="w-shortage" class="font-bold text-slate-800">0 dona</span>
+        </div>
+        <div class="flex justify-between text-base">
+          <span class="text-slate-600 font-medium">Jami summa:</span>
+          <span id="w-total" class="font-bold text-emerald-600">0 so‘m</span>
+        </div>
+      </div>
+
+      <button onclick="saveWorkerLog()"
+        class="w-full bg-sky-600 hover:bg-sky-700 active:scale-[0.98] text-white font-semibold py-3.5 rounded-2xl shadow-lg shadow-sky-200 transition">
+        Ma'lumotni saqlash
+      </button>
+      <p id="save-msg" class="text-center text-sm font-semibold text-emerald-600 hidden">Saqlandi!</p>
+    </div>
   </div>
 
-  <!-- ADMIN EKRANI -->
-  <div id="admin-screen" class="hidden max-w-4xl mx-auto p-4">
-    <!-- Header -->
-    <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-lg mb-5 flex flex-wrap justify-between items-center gap-3">
+  <!-- 3. ADMIN OYNASI -->
+  <div id="admin-screen" class="hidden max-w-4xl mx-auto p-4 pb-20">
+    <div class="flex items-center justify-between bg-white p-4 rounded-2xl shadow-sm mb-4">
       <div>
-        <h2 class="text-xl font-bold">Admin Boshqaruv Paneli</h2>
-        <p class="text-xs text-slate-400">Real-vaqt suv va kassa nazorati</p>
+        <p class="text-xs text-slate-400">Boshqaruv paneli</p>
+        <h2 class="text-lg font-bold text-slate-900">Admin</h2>
       </div>
-      <div class="flex items-center gap-2">
-        <input id="admin-date" type="date" onchange="loadAdminData()" class="bg-slate-800 text-white text-sm rounded-xl px-3 py-2 border border-slate-700" />
-        <button onclick="logout()" class="bg-red-500/20 text-red-300 hover:bg-red-500/30 px-3 py-2 rounded-xl text-sm">Chiqish</button>
-      </div>
-    </div>
-
-    <!-- Narx va Yangi ishchi qo'shish -->
-    <div class="grid md:grid-cols-2 gap-4 mb-5">
-      <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between gap-3">
-        <div>
-          <p class="text-xs text-slate-500">1 dona suv narxi (so‘m)</p>
-          <input id="admin-price-input" type="number" class="font-bold text-lg text-sky-700 border-b border-sky-300 w-36 focus:outline-none mt-1" />
-        </div>
-        <button onclick="updatePrice()" class="bg-sky-600 text-white px-4 py-2 rounded-xl text-sm font-medium">Narxni saqlash</button>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl shadow-sm flex items-center gap-2">
-        <input id="new-worker-name" type="text" placeholder="Yangi ishchi ismi" class="border rounded-xl px-3 py-2 text-sm w-full" />
-        <input id="new-worker-pin" type="text" maxlength="4" placeholder="PIN" class="border rounded-xl px-3 py-2 text-sm w-20 text-center" />
-        <button onclick="addWorker()" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap">+ Qo‘shish</button>
-      </div>
-    </div>
-
-    <!-- Umumiy statistika kartalari -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
-      <div class="bg-white p-4 rounded-2xl shadow-sm">
-        <p class="text-xs text-slate-500">Olib ketilgan</p>
-        <p id="stat-taken" class="text-2xl font-bold text-slate-800 mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 rounded-2xl shadow-sm">
-        <p class="text-xs text-slate-500">Tarqatilgan</p>
-        <p id="stat-sold" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 rounded-2xl shadow-sm">
-        <p class="text-xs text-slate-500">Ortib qolgan</p>
-        <p id="stat-returned" class="text-2xl font-bold text-amber-600 mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 rounded-2xl shadow-sm border-2 border-red-100">
-        <p class="text-xs text-red-500 font-medium">Chiqmagan (Kamomad)</p>
-        <p id="stat-missing" class="text-2xl font-bold text-red-600 mt-1">0</p>
-      </div>
-      <div class="bg-sky-600 text-white p-4 rounded-2xl shadow-sm col-span-2 md:col-span-1">
-        <p class="text-xs text-sky-100">Jami summa</p>
-        <p id="stat-money" class="text-xl font-bold mt-1">0</p>
-      </div>
-    </div>
-
-    <!-- Jadval va Excel -->
-    <div class="bg-white rounded-3xl shadow-sm overflow-hidden">
-      <div class="p-4 border-b flex justify-between items-center">
-        <h3 class="font-bold text-slate-700">Ishchilar kesimida hisobot</h3>
-        <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl">
-          Excel yuklab olish (.xlsx)
+      <div class="flex gap-2">
+        <button onclick="exportExcel()" class="text-sm bg-emerald-600 text-white font-semibold px-3.5 py-2 rounded-xl">
+          Excel yuklash
         </button>
+        <button onclick="logout()" class="text-sm text-red-500 font-semibold px-3 py-2 rounded-xl bg-red-50">
+          Chiqish
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistika -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm">
+        <p class="text-xs text-slate-400">Olib ketildi</p>
+        <p id="stat-taken" class="text-xl font-bold text-slate-800 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm">
+        <p class="text-xs text-slate-400">Tarqatildi</p>
+        <p id="stat-delivered" class="text-xl font-bold text-sky-600 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm">
+        <p class="text-xs text-slate-400">Kamomad</p>
+        <p id="stat-shortage" class="text-xl font-bold text-red-600 mt-1">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm">
+        <p class="text-xs text-slate-400">Umumiy tushum</p>
+        <p id="stat-money" class="text-xl font-bold text-emerald-600 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Narx va Ishchi qo'shish -->
+    <div class="grid sm:grid-cols-2 gap-4 mb-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm">
+        <h3 class="font-bold text-sm text-slate-700 mb-2">1 dona suv narxi (so‘m)</h3>
+        <div class="flex gap-2">
+          <input id="price-input" type="number" class="w-full p-2.5 border rounded-xl font-bold">
+          <button onclick="updatePrice()" class="bg-sky-600 text-white px-4 rounded-xl font-semibold text-sm">Saqlash</button>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow-sm">
+        <h3 class="font-bold text-sm text-slate-700 mb-2">Yangi ishchi qo‘shish</h3>
+        <div class="flex gap-2">
+          <input id="new-worker-name" type="text" placeholder="Ismi" class="w-1/2 p-2.5 border rounded-xl text-sm">
+          <input id="new-worker-pin" type="text" maxlength="4" placeholder="PIN (4 ta)" class="w-1/3 p-2.5 border rounded-xl text-sm">
+          <button onclick="addWorker()" class="bg-slate-800 text-white px-3 rounded-xl font-semibold text-sm">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hisobot jadvali -->
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div class="p-4 border-b flex justify-between items-center">
+        <h3 class="font-bold text-slate-800">Kunlik hisobotlar</h3>
+        <input id="filter-date" type="date" onchange="loadAdminData()" class="text-sm border rounded-xl px-3 py-1.5">
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
             <tr>
-              <th class="p-3">Ishchi (PIN)</th>
-              <th class="p-3 text-center">Olib ketdi</th>
-              <th class="p-3 text-center">Tarqatdi</th>
-              <th class="p-3 text-center">Ortib qoldi</th>
-              <th class="p-3 text-center">Bo‘sh idish</th>
+              <th class="p-3">Sana</th>
+              <th class="p-3">Ishchi</th>
+              <th class="p-3 text-center">Oldi</th>
+              <th class="p-3 text-center">Sotdi</th>
+              <th class="p-3 text-center">Qoldi</th>
               <th class="p-3 text-center">Kamomad</th>
               <th class="p-3 text-right">Summa (so‘m)</th>
             </tr>
@@ -170,199 +178,239 @@
   </div>
 
   <script>
-    // 1. SUPABASE KALITLARINI SHU YERGA QO'YING:
     const SUPABASE_URL = 'https://ewatjdluojyujbrqwjpw.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3YXRqZGx1b2p5dWpicnF3anB3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODc5MTgsImV4cCI6MjExMTQ2MzkxOH0.M3dEuJJkNzJQ1_7Lc69-M3ozmsFE0W5DTzX7enHOWow;
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3YXRqZGx1b2p5dWpicnF3anB3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4ODc5MTgsImV4cCI6MjExMTQ2MzkxOH0.M3dEuJJkNzJQ1_7Lc69-M3ozmsFE0W5DTzX7enHOWow';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
     let currentPrice = 15000;
+    let adminLogsCache = [];
     const todayStr = new Date().toISOString().split('T')[0];
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+      navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
     async function fetchPrice() {
       const { data } = await db.from('settings').select('water_price').eq('id', 1).single();
-      if (data) currentPrice = Number(data.water_price);
+      if (data && data.water_price) {
+        currentPrice = Number(data.water_price);
+      }
+      const pInput = document.getElementById('price-input');
+      if (pInput) pInput.value = currentPrice;
     }
 
     async function login() {
       const pin = document.getElementById('pin-input').value.trim();
-      const { data, error } = await db.from('users').select('*').eq('pin', pin).single();
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
 
-      if (error || !data) {
-        document.getElementById('login-error').classList.remove('hidden');
+      if (pin.length < 4) {
+        errEl.textContent = '4 xonali PIN-kodni kiriting!';
+        errEl.classList.remove('hidden');
         return;
       }
 
-      document.getElementById('login-error').classList.add('hidden');
-      currentUser = data;
-      await fetchPrice();
+      const { data, error } = await db
+        .from('users')
+        .select('*')
+        .eq('pin', pin)
+        .limit(1);
 
+      if (error) {
+        errEl.textContent = 'Ulanish xatosi: ' + error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        errEl.textContent = 'PIN-kod noto‘g‘ri!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentUser = data[0];
+      await fetchPrice();
       document.getElementById('login-screen').classList.add('hidden');
-      if (data.role === 'admin') {
+
+      if (currentUser.role === 'admin') {
         document.getElementById('admin-screen').classList.remove('hidden');
-        document.getElementById('admin-date').value = todayStr;
-        document.getElementById('admin-price-input').value = currentPrice;
+        document.getElementById('filter-date').value = todayStr;
         loadAdminData();
-        subscribeRealtime();
       } else {
         document.getElementById('worker-screen').classList.remove('hidden');
-        document.getElementById('worker-name').innerText = data.name;
-        document.getElementById('worker-date').innerText = `Sana: ${todayStr}`;
-        document.getElementById('worker-price-display').innerText = `${currentPrice.toLocaleString()} so‘m`;
+        document.getElementById('worker-name').textContent = currentUser.name;
+        document.getElementById('log-date').value = todayStr;
         loadWorkerLog();
       }
     }
 
     function logout() {
-      location.reload();
+      currentUser = null;
+      document.getElementById('pin-input').value = '';
+      document.getElementById('worker-screen').classList.add('hidden');
+      document.getElementById('admin-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
     }
 
-    // ISHCHI FUNKSIYALARI
+    function calcWorker() {
+      const taken = Number(document.getElementById('w-taken').value) || 0;
+      const delivered = Number(document.getElementById('w-delivered').value) || 0;
+      const returned = Number(document.getElementById('w-returned').value) || 0;
+
+      const shortage = taken - (delivered + returned);
+      const total = delivered * currentPrice;
+
+      const shEl = document.getElementById('w-shortage');
+      shEl.textContent = shortage + ' dona';
+      shEl.className = shortage > 0 ? 'font-bold text-red-600' : 'font-bold text-slate-800';
+      document.getElementById('w-total').textContent = total.toLocaleString('uz-UZ') + ' so‘m';
+    }
+
     async function loadWorkerLog() {
-      const { data } = await db.from('daily_logs')
+      const date = document.getElementById('log-date').value;
+      const { data } = await db
+        .from('daily_logs')
         .select('*')
         .eq('worker_id', currentUser.id)
-        .eq('log_date', todayStr)
-        .single();
+        .eq('log_date', date)
+        .limit(1);
 
-      if (data) {
-        document.getElementById('w-taken').value = data.taken_qty;
-        document.getElementById('w-sold').value = data.sold_qty;
-        document.getElementById('w-returned').value = data.returned_qty;
-        document.getElementById('w-empty').value = data.empty_returned;
-        calcWorkerPreview();
-      }
-    }
-
-    function calcWorkerPreview() {
-      const taken = Number(document.getElementById('w-taken').value || 0);
-      const sold = Number(document.getElementById('w-sold').value || 0);
-      const returned = Number(document.getElementById('w-returned').value || 0);
-
-      const money = sold * currentPrice;
-      const diff = taken - (sold + returned);
-
-      document.getElementById('w-total-money').innerText = `${money.toLocaleString()} so‘m`;
-      const diffEl = document.getElementById('w-diff');
-      if (diff === 0) {
-        diffEl.innerText = "0 dona (To‘g‘ri)";
-        diffEl.className = "font-bold text-emerald-600";
-      } else if (diff > 0) {
-        diffEl.innerText = `-${diff} dona kamomad!`;
-        diffEl.className = "font-bold text-red-600";
+      if (data && data.length > 0) {
+        const row = data[0];
+        document.getElementById('w-taken').value = row.taken || 0;
+        document.getElementById('w-delivered').value = row.delivered || 0;
+        document.getElementById('w-returned').value = row.returned || 0;
+        document.getElementById('w-note').value = row.note || '';
       } else {
-        diffEl.innerText = `+${Math.abs(diff)} dona ortiqcha`;
-        diffEl.className = "font-bold text-amber-600";
+        document.getElementById('w-taken').value = 0;
+        document.getElementById('w-delivered').value = 0;
+        document.getElementById('w-returned').value = 0;
+        document.getElementById('w-note').value = '';
       }
+      calcWorker();
     }
 
     async function saveWorkerLog() {
-      const taken = Number(document.getElementById('w-taken').value || 0);
-      const sold = Number(document.getElementById('w-sold').value || 0);
-      const returned = Number(document.getElementById('w-returned').value || 0);
-      const empty = Number(document.getElementById('w-empty').value || 0);
+      const log_date = document.getElementById('log-date').value;
+      const taken = Number(document.getElementById('w-taken').value) || 0;
+      const delivered = Number(document.getElementById('w-delivered').value) || 0;
+      const returned = Number(document.getElementById('w-returned').value) || 0;
+      const note = document.getElementById('w-note').value.trim();
 
-      const { error } = await db.from('daily_logs').upsert({
-        log_date: todayStr,
-        worker_id: currentUser.id,
-        taken_qty: taken,
-        sold_qty: sold,
-        returned_qty: returned,
-        empty_returned: empty,
-        price_at_moment: currentPrice
-      }, { onConflict: 'log_date,worker_id' });
+      const { data: existing } = await db
+        .from('daily_logs')
+        .select('id')
+        .eq('worker_id', currentUser.id)
+        .eq('log_date', log_date)
+        .limit(1);
 
-      if (error) {
-        alert("Xatolik: " + error.message);
+      if (existing && existing.length > 0) {
+        await db.from('daily_logs').update({
+          taken, delivered, returned, price: currentPrice, note
+        }).eq('id', existing[0].id);
       } else {
-        calcWorkerPreview();
-        alert("Ma'lumot saqlandi va adminga yuborildi!");
+        await db.from('daily_logs').insert([{
+          worker_id: currentUser.id,
+          worker_name: currentUser.name,
+          log_date, taken, delivered, returned,
+          price: currentPrice, note
+        }]);
       }
+
+      const msg = document.getElementById('save-msg');
+      msg.classList.remove('hidden');
+      setTimeout(() => msg.classList.add('hidden'), 2500);
     }
 
-    // ADMIN FUNKSIYALARI
+    async function loadAdminData() {
+      const date = document.getElementById('filter-date').value;
+      let query = db.from('daily_logs').select('*').order('log_date', { ascending: false });
+      if (date) query = query.eq('log_date', date);
+
+      const { data } = await query;
+      adminLogsCache = data || [];
+
+      let sumTaken = 0, sumDel = 0, sumShort = 0, sumMoney = 0;
+      const tbody = document.getElementById('admin-table-body');
+      tbody.innerHTML = '';
+
+      adminLogsCache.forEach(r => {
+        const taken = Number(r.taken) || 0;
+        const del = Number(r.delivered) || 0;
+        const ret = Number(r.returned) || 0;
+        const price = Number(r.price) || currentPrice;
+        const shortage = taken - (del + ret);
+        const total = del * price;
+
+        sumTaken += taken;
+        sumDel += del;
+        sumShort += shortage > 0 ? shortage : 0;
+        sumMoney += total;
+
+        tbody.innerHTML += `
+          <tr>
+            <td class="p-3 whitespace-nowrap">${r.log_date}</td>
+            <td class="p-3 font-semibold">${r.worker_name || '-'}</td>
+            <td class="p-3 text-center">${taken}</td>
+            <td class="p-3 text-center text-sky-600 font-bold">${del}</td>
+            <td class="p-3 text-center">${ret}</td>
+            <td class="p-3 text-center font-bold ${shortage > 0 ? 'text-red-600' : 'text-slate-400'}">${shortage}</td>
+            <td class="p-3 text-right font-bold">${total.toLocaleString('uz-UZ')}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('stat-taken').textContent = sumTaken;
+      document.getElementById('stat-delivered').textContent = sumDel;
+      document.getElementById('stat-shortage').textContent = sumShort;
+      document.getElementById('stat-money').textContent = sumMoney.toLocaleString('uz-UZ');
+    }
+
     async function updatePrice() {
-      const newPrice = Number(document.getElementById('admin-price-input').value);
-      if (!newPrice || newPrice <= 0) return alert("To‘g‘ri narx kiriting!");
-      await db.from('settings').update({ water_price: newPrice }).eq('id', 1);
-      currentPrice = newPrice;
-      alert("Suv narxi yangilandi!");
+      const val = Number(document.getElementById('price-input').value);
+      if (!val || val <= 0) return alert('To‘g‘ri narx kiriting');
+      currentPrice = val;
+      await db.from('settings').upsert({ id: 1, water_price: val });
+      alert('Narx saqlandi: ' + val.toLocaleString('uz-UZ') + ' so‘m');
+      loadAdminData();
     }
 
     async function addWorker() {
       const name = document.getElementById('new-worker-name').value.trim();
       const pin = document.getElementById('new-worker-pin').value.trim();
-      if (!name || pin.length !== 4) return alert("Ism va 4 xonali PIN kiriting!");
+      if (!name || pin.length !== 4) return alert('Ism va 4 xonali PIN kiriting');
 
-      const { error } = await db.from('users').insert({ name, pin, role: 'worker' });
-      if (error) return alert("Bu PIN band yoki xatolik yuz berdi!");
+      const { error } = await db.from('users').insert([{ name, pin, role: 'worker' }]);
+      if (error) return alert('Xato: ' + error.message);
 
       document.getElementById('new-worker-name').value = '';
       document.getElementById('new-worker-pin').value = '';
-      loadAdminData();
+      alert(name + ' qo‘shildi!');
     }
 
-    async function loadAdminData() {
-      const selectedDate = document.getElementById('admin-date').value;
-      const { data: workers } = await db.from('users').select('*').eq('role', 'worker');
-      const { data: logs } = await db.from('daily_logs').select('*').eq('log_date', selectedDate);
-
-      let sumTaken = 0, sumSold = 0, sumReturned = 0, sumMissing = 0, sumMoney = 0;
-      const tbody = document.getElementById('admin-table-body');
-      tbody.innerHTML = '';
-
-      workers.forEach(w => {
-        const log = logs?.find(l => l.worker_id === w.id) || { taken_qty: 0, sold_qty: 0, returned_qty: 0, empty_returned: 0, price_at_moment: currentPrice };
-        const missing = log.taken_qty - (log.sold_qty + log.returned_qty);
-        const money = log.sold_qty * Number(log.price_at_moment);
-
-        sumTaken += log.taken_qty;
-        sumSold += log.sold_qty;
-        sumReturned += log.returned_qty;
-        if (missing > 0) sumMissing += missing;
-        sumMoney += money;
-
-        const missingBadge = missing > 0
-          ? `<span class="bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-lg">-${missing} ta</span>`
-          : `<span class="text-emerald-600 font-semibold">0</span>`;
-
-        tbody.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-medium">${w.name} <span class="text-xs text-slate-400">(${w.pin})</span></td>
-            <td class="p-3 text-center font-semibold">${log.taken_qty}</td>
-            <td class="p-3 text-center text-emerald-600 font-bold">${log.sold_qty}</td>
-            <td class="p-3 text-center text-amber-600 font-semibold">${log.returned_qty}</td>
-            <td class="p-3 text-center text-slate-600">${log.empty_returned}</td>
-            <td class="p-3 text-center">${missingBadge}</td>
-            <td class="p-3 text-right font-bold">${money.toLocaleString()}</td>
-          </tr>
-        `;
+    function exportExcel() {
+      if (!adminLogsCache.length) return alert('Yuklash uchun ma’lumot yo‘q');
+      const rows = adminLogsCache.map(r => {
+        const taken = Number(r.taken) || 0;
+        const del = Number(r.delivered) || 0;
+        const ret = Number(r.returned) || 0;
+        const price = Number(r.price) || currentPrice;
+        return {
+          'Sana': r.log_date,
+          'Ishchi': r.worker_name,
+          'Olib ketdi': taken,
+          'Tarqatdi': del,
+          'Qoldi': ret,
+          'Kamomad': taken - (del + ret),
+          'Summa': del * price,
+          'Izoh': r.note || ''
+        };
       });
-
-      document.getElementById('stat-taken').innerText = sumTaken;
-      document.getElementById('stat-sold').innerText = sumSold;
-      document.getElementById('stat-returned').innerText = sumReturned;
-      document.getElementById('stat-missing').innerText = sumMissing;
-      document.getElementById('stat-money').innerText = sumMoney.toLocaleString() + " so‘m";
-    }
-
-    function subscribeRealtime() {
-      db.channel('daily_logs_changes')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_logs' }, () => {
-          loadAdminData();
-        })
-        .subscribe();
-    }
-
-    function exportToExcel() {
-      const table = document.querySelector("table");
-      const wb = XLSX.utils.table_to_book(table, { sheet: "Hisobot" });
-      const date = document.getElementById('admin-date').value;
-      XLSX.writeFile(wb, `Kuller_Suv_Hisobot_${date}.xlsx`);
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Hisobot');
+      XLSX.writeFile(wb, 'Kuller_Suv_Hisobot.xlsx');
     }
   </script>
 </body>
