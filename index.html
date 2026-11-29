@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Javhar Water — Boshqaruv Tizimi</title>
+  <title>Javhar Water — Idishlar Boshqaruvi</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#0284c7">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -95,14 +95,10 @@
           class="w-full text-sm font-medium p-3.5 rounded-2xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-sky-500 focus:outline-none transition">
       </div>
 
-      <div class="bg-gradient-to-r from-slate-50 to-sky-50/60 p-4 rounded-2xl space-y-2.5 border border-slate-200/70">
-        <div class="flex justify-between items-center text-sm">
-          <span class="text-slate-500 font-medium">Kamomad (farq):</span>
-          <span id="w-shortage" class="font-extrabold text-slate-800">0 dona</span>
-        </div>
-        <div class="flex justify-between items-center text-base border-t border-slate-200/60 pt-2">
-          <span class="text-slate-700 font-bold">Jami summa:</span>
-          <span id="w-total" class="font-extrabold text-lg text-emerald-600">0 so‘m</span>
+      <div class="bg-gradient-to-r from-slate-50 to-sky-50/60 p-4 rounded-2xl border border-slate-200/70">
+        <div class="flex justify-between items-center text-base">
+          <span class="text-slate-700 font-bold">Kamomad (farq):</span>
+          <span id="w-shortage" class="font-extrabold text-lg text-slate-800">0 dona</span>
         </div>
       </div>
 
@@ -147,50 +143,32 @@
       <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-100">
         <p class="text-xs font-bold text-slate-400 uppercase">Tarqatildi</p>
         <p id="stat-delivered" class="text-2xl font-extrabold text-sky-600 mt-1.5">0</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">sotilgan suv</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">mijozlarga yetkazildi</p>
+      </div>
+      <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-100">
+        <p class="text-xs font-bold text-slate-400 uppercase">Qaytib keldi</p>
+        <p id="stat-returned" class="text-2xl font-extrabold text-emerald-600 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">ortib qolgan idish</p>
       </div>
       <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-100">
         <p class="text-xs font-bold text-slate-400 uppercase">Kamomad</p>
         <p id="stat-shortage" class="text-2xl font-extrabold text-red-600 mt-1.5">0</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">yetishmovchilik</p>
-      </div>
-      <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-100">
-        <p class="text-xs font-bold text-slate-400 uppercase">Umumiy tushum</p>
-        <p id="stat-money" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1.5">0</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">so‘m</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">yetishmovchilik (dona)</p>
       </div>
     </div>
 
-    <!-- Sozlamalar: Narx va Ishchilar boshqaruvi -->
-    <div class="grid md:grid-cols-2 gap-4 mb-5">
-      <!-- Suv narxi -->
-      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
-        <div>
-          <h3 class="font-extrabold text-sm text-slate-800 mb-1">1 dona suv narxi (so‘m)</h3>
-          <p class="text-xs text-slate-400 mb-3">Yangi kiritiladigan hisobotlar shu narxda hisoblanadi</p>
-        </div>
-        <div class="flex gap-2">
-          <input id="price-input" type="number" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-extrabold text-slate-800 focus:bg-white focus:border-sky-500 focus:outline-none">
-          <button onclick="updatePrice()" class="bg-sky-600 hover:bg-sky-700 text-white px-5 rounded-2xl font-bold text-sm transition">
-            Saqlash
-          </button>
-        </div>
+    <!-- Haydovchi / Ishchi qo'shish va ro'yxat -->
+    <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 mb-5">
+      <h3 class="font-extrabold text-sm text-slate-800 mb-1">Haydovchi / Ishchi qo‘shish</h3>
+      <p class="text-xs text-slate-400 mb-3">Yangi ishchi qo‘shilgach bazaga avtomatik saqlanadi</p>
+      <div class="flex flex-col sm:flex-row gap-2 mb-3">
+        <input id="new-worker-name" type="text" placeholder="Ismi (masalan: Sardor)" class="sm:flex-1 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold focus:bg-white focus:border-sky-500 focus:outline-none">
+        <input id="new-worker-pin" type="text" inputmode="numeric" maxlength="4" placeholder="PIN (4 ta)" class="sm:w-40 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-center focus:bg-white focus:border-sky-500 focus:outline-none">
+        <button onclick="addWorker()" class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded-2xl font-extrabold text-sm transition">
+          + Qo‘shish
+        </button>
       </div>
-
-      <!-- Yangi ishchi qo'shish va ro'yxat -->
-      <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100">
-        <h3 class="font-extrabold text-sm text-slate-800 mb-1">Haydovchi / Ishchi qo‘shish</h3>
-        <p class="text-xs text-slate-400 mb-3">Yangi ishchi qo‘shilgach bazaga avtomatik saqlanadi</p>
-        <div class="flex gap-2 mb-3">
-          <input id="new-worker-name" type="text" placeholder="Ismi (masalan: Sardor)" class="w-1/2 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold focus:bg-white focus:border-sky-500 focus:outline-none">
-          <input id="new-worker-pin" type="text" inputmode="numeric" maxlength="4" placeholder="PIN (4 ta)" class="w-1/3 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-center focus:bg-white focus:border-sky-500 focus:outline-none">
-          <button onclick="addWorker()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 rounded-2xl font-extrabold text-base transition">
-            +
-          </button>
-        </div>
-        <!-- Faol ishchilar ro'yxati -->
-        <div id="workers-list" class="flex flex-wrap gap-2 pt-2 border-t border-slate-100"></div>
-      </div>
+      <div id="workers-list" class="flex flex-wrap gap-2 pt-3 border-t border-slate-100"></div>
     </div>
 
     <!-- Kunlik hisobotlar jadvali -->
@@ -198,7 +176,7 @@
       <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
         <div>
           <h3 class="font-extrabold text-slate-800">Kunlik hisobotlar</h3>
-          <p class="text-xs text-slate-400">Haydovchilar yuborgan barcha ma'lumotlar</p>
+          <p class="text-xs text-slate-400">Haydovchilar yuborgan barcha idish hisobotlari</p>
         </div>
         <div class="flex items-center gap-2">
           <input id="filter-date" type="date" onchange="loadAdminData()" class="text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none">
@@ -214,10 +192,9 @@
               <th class="p-3.5">Sana</th>
               <th class="p-3.5">Ishchi</th>
               <th class="p-3.5 text-center">Oldi</th>
-              <th class="p-3.5 text-center">Sotdi</th>
+              <th class="p-3.5 text-center">Tarqatdi</th>
               <th class="p-3.5 text-center">Qoldi</th>
               <th class="p-3.5 text-center">Kamomad</th>
-              <th class="p-3.5 text-right">Summa (so‘m)</th>
               <th class="p-3.5 text-center">O‘chirish</th>
             </tr>
           </thead>
@@ -233,21 +210,11 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
-    let currentPrice = 15000;
     let adminLogsCache = [];
     const todayStr = new Date().toISOString().split('T')[0];
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-
-    async function fetchPrice() {
-      const { data } = await db.from('settings').select('water_price').eq('id', 1).single();
-      if (data && data.water_price) {
-        currentPrice = Number(data.water_price);
-      }
-      const pInput = document.getElementById('price-input');
-      if (pInput) pInput.value = currentPrice;
     }
 
     async function login() {
@@ -280,7 +247,6 @@
       }
 
       currentUser = data[0];
-      await fetchPrice();
       document.getElementById('login-screen').classList.add('hidden');
 
       if (currentUser.role === 'admin') {
@@ -310,12 +276,10 @@
       const returned = Number(document.getElementById('w-returned').value) || 0;
 
       const shortage = taken - (delivered + returned);
-      const total = delivered * currentPrice;
 
       const shEl = document.getElementById('w-shortage');
       shEl.textContent = shortage + ' dona';
-      shEl.className = shortage > 0 ? 'font-extrabold text-red-600' : 'font-extrabold text-slate-800';
-      document.getElementById('w-total').textContent = total.toLocaleString('uz-UZ') + ' so‘m';
+      shEl.className = shortage > 0 ? 'font-extrabold text-lg text-red-600' : 'font-extrabold text-lg text-slate-800';
     }
 
     async function loadWorkerLog() {
@@ -358,14 +322,13 @@
 
       if (existing && existing.length > 0) {
         await db.from('daily_logs').update({
-          taken, delivered, returned, price: currentPrice, note
+          taken, delivered, returned, note
         }).eq('id', existing[0].id);
       } else {
         await db.from('daily_logs').insert([{
           worker_id: currentUser.id,
           worker_name: currentUser.name,
-          log_date, taken, delivered, returned,
-          price: currentPrice, note
+          log_date, taken, delivered, returned, note
         }]);
       }
 
@@ -382,26 +345,24 @@
       const { data } = await query;
       adminLogsCache = data || [];
 
-      let sumTaken = 0, sumDel = 0, sumShort = 0, sumMoney = 0;
+      let sumTaken = 0, sumDel = 0, sumRet = 0, sumShort = 0;
       const tbody = document.getElementById('admin-table-body');
       tbody.innerHTML = '';
 
       if (adminLogsCache.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-slate-400 font-medium">Ushbu sana bo‘yicha ma'lumot topilmadi</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400 font-medium">Ushbu sana bo‘yicha ma'lumot topilmadi</td></tr>`;
       }
 
       adminLogsCache.forEach(r => {
         const taken = Number(r.taken) || 0;
         const del = Number(r.delivered) || 0;
         const ret = Number(r.returned) || 0;
-        const price = Number(r.price) || currentPrice;
         const shortage = taken - (del + ret);
-        const total = del * price;
 
         sumTaken += taken;
         sumDel += del;
+        sumRet += ret;
         sumShort += shortage > 0 ? shortage : 0;
-        sumMoney += total;
 
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50/80 transition">
@@ -412,9 +373,8 @@
             </td>
             <td class="p-3.5 text-center font-semibold">${taken}</td>
             <td class="p-3.5 text-center text-sky-600 font-extrabold">${del}</td>
-            <td class="p-3.5 text-center font-semibold">${ret}</td>
+            <td class="p-3.5 text-center text-emerald-600 font-semibold">${ret}</td>
             <td class="p-3.5 text-center font-extrabold ${shortage > 0 ? 'text-red-600' : 'text-slate-400'}">${shortage}</td>
-            <td class="p-3.5 text-right font-extrabold text-slate-800">${total.toLocaleString('uz-UZ')}</td>
             <td class="p-3.5 text-center">
               <button onclick="deleteLog('${r.id}')" title="O‘chirish"
                 class="text-red-500 hover:text-white hover:bg-red-500 bg-red-50 px-2.5 py-1.5 rounded-xl text-xs font-bold transition">
@@ -427,8 +387,8 @@
 
       document.getElementById('stat-taken').textContent = sumTaken;
       document.getElementById('stat-delivered').textContent = sumDel;
+      document.getElementById('stat-returned').textContent = sumRet;
       document.getElementById('stat-shortage').textContent = sumShort;
-      document.getElementById('stat-money').textContent = sumMoney.toLocaleString('uz-UZ');
     }
 
     async function deleteLog(id) {
@@ -463,15 +423,6 @@
       loadWorkersList();
     }
 
-    async function updatePrice() {
-      const val = Number(document.getElementById('price-input').value);
-      if (!val || val <= 0) return alert('To‘g‘ri narx kiriting');
-      currentPrice = val;
-      await db.from('settings').upsert({ id: 1, water_price: val });
-      alert('Suv narxi saqlandi: ' + val.toLocaleString('uz-UZ') + ' so‘m');
-      loadAdminData();
-    }
-
     async function addWorker() {
       const name = document.getElementById('new-worker-name').value.trim();
       const pin = document.getElementById('new-worker-pin').value.trim();
@@ -491,15 +442,13 @@
         const taken = Number(r.taken) || 0;
         const del = Number(r.delivered) || 0;
         const ret = Number(r.returned) || 0;
-        const price = Number(r.price) || currentPrice;
         return {
           'Sana': r.log_date,
           'Ishchi': r.worker_name,
-          'Olib ketdi': taken,
+          'Olib ketildi': taken,
           'Tarqatdi': del,
           'Qoldi': ret,
           'Kamomad': taken - (del + ret),
-          'Summa (so‘m)': del * price,
           'Izoh': r.note || ''
         };
       });
